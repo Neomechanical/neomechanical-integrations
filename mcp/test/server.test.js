@@ -189,11 +189,17 @@ test("moderate_image refuses a link that is not http(s) before any call", async 
   assert.equal(calls, 0);
 });
 
-test("package: unscoped name, licence file, repository, homepage and no registry name", async () => {
+test("package: unscoped name, licence file, repository, homepage and a registry name that matches server.json", async () => {
   const { readFileSync, existsSync } = await import("node:fs");
   const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
   assert.equal(pkg.name, "neomechanical-mcp");
-  assert.ok(pkg.repository?.url && pkg.homepage && pkg.bugs?.url && pkg.mcpName === undefined);
+  assert.ok(pkg.repository?.url && pkg.homepage && pkg.bugs?.url && pkg.mcpName);
+  const listing = JSON.parse(readFileSync(new URL("../server.json", import.meta.url), "utf8"));
+  assert.equal(listing.name, pkg.mcpName);
+  assert.equal(listing.version, pkg.version);
+  assert.equal(listing.packages[0].identifier, pkg.name);
+  assert.equal(listing.packages[0].version, pkg.version);
+  assert.ok(listing.description.length <= 100);
   assert.equal(pkg.license, "MIT");
   assert.match(readFileSync(new URL("../LICENSE", import.meta.url), "utf8"), /^MIT License/);
   assert.ok(existsSync(new URL("../LICENSE", import.meta.url)));

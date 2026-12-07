@@ -1,0 +1,32 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.neomechanical/moderation",
+  "title": "Neomechanical moderation",
+  "description": "Check text, images and comments with the Neomechanical moderation API.",
+  "version": "0.1.2",
+  "websiteUrl": "https://neomechanical.com/docs",
+  "repository": {
+    "url": "https://github.com/Neomechanical/neomechanical-integrations",
+    "source": "github",
+    "subfolder": "mcp"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "neomechanical-mcp",
+      "version": "0.1.2",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "NEOMECHANICAL_API_KEY",
+          "description": "API key from https://neomechanical.com",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

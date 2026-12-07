@@ -1,0 +1,13 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Moderation results",
+  "description": "One row per checked text or image link, in the run's default dataset.",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "Results",
+      "description": "Each item with its status, severity, confidence and categories.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

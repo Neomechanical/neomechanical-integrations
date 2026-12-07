@@ -5,6 +5,7 @@
   "version": "0.1",
   "description": "Check texts and image links with the Neomechanical moderation API. One result row per item.",
   "input": "./input_schema.json",
+  "output": "./output_schema.json",
   "readme": "../README.md",
   "dockerfile": "./Dockerfile",
   "storages": {

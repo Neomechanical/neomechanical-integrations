@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { Actor } from "apify";
-import { createMeter } from "./billing.js";
+import { createMeter, freeLimitFor } from "./billing.js";
 import { runModeration, RunStopError } from "./run.js";
 
 const NO_KEY_MESSAGE =
@@ -19,6 +19,7 @@ try {
     const meter = ownKey
       ? null
       : createMeter({
+          freeLimit: freeLimitFor({ ownKey: false, userIsPaying: process.env.APIFY_USER_IS_PAYING }),
           remaining: async (eventName) => manager.calculateMaxEventChargeCountWithinLimit(eventName),
           charge: (options) => Actor.charge(options)
         });

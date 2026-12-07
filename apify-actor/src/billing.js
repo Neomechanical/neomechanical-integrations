@@ -15,7 +15,14 @@ export function eventsFor(item) {
  * allows; `charge({ eventName, idempotencyKey })` is Actor.charge. An item is reserved before it is checked, so
  * parallel checks never run past the limit, and charged only after a successful check.
  */
-export function createMeter({ remaining, charge }) {
+export const FREE_PLAN_CHECK_LIMIT = 25;
+
+/** Free Apify plans are capped on our key: APIFY_USER_IS_PAYING is "1" for a paying user (Apify's environment variables). */
+export const freeLimitFor = ({ ownKey, userIsPaying }) => (ownKey || String(userIsPaying ?? "").trim() === "1" ? Infinity : FREE_PLAN_CHECK_LIMIT);
+
+export function createMeter({ remaining, charge, freeLimit = Infinity }) {
+  let used = 0;
+  let freeLimitReached = false;
   const room = {};
   const loading = {};
   const counts = { [TEXT_EVENT]: 0, [IMAGE_EVENT]: 0 };
@@ -33,12 +40,19 @@ export function createMeter({ remaining, charge }) {
 
   return {
     get limitReached() {
-      return limitReached;
+      return limitReached || freeLimitReached;
+    },
+    get freeLimitReached() {
+      return freeLimitReached;
     },
     counts,
     /** True when every event of the item fits under the limit; takes that room. */
     async reserve(item) {
       const events = eventsFor(item);
+      if (used + events.length > freeLimit) {
+        freeLimitReached = true;
+        return false;
+      }
       await load(events);
       for (const eventName of events) {
         if (room[eventName] < 1) {
@@ -47,10 +61,12 @@ export function createMeter({ remaining, charge }) {
         }
       }
       for (const eventName of events) room[eventName] -= 1;
+      used += events.length;
       return true;
     },
     /** Gives the room back for an item that was not checked. */
     release(item) {
+      used -= eventsFor(item).length;
       for (const eventName of eventsFor(item)) room[eventName] += 1;
     },
     /** Charges a checked item. The same key for the same item means a restart is not charged twice. */

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createMeter, eventsFor, IMAGE_EVENT, TEXT_EVENT } from "../src/billing.js";
+import { createMeter, eventsFor, freeLimitFor, IMAGE_EVENT, TEXT_EVENT } from "../src/billing.js";
 import { runModeration } from "../src/run.js";
 
 const okBody = { eventId: "e", decision: { status: "clean", severity: "none", confidence: 0.9, categories: {} }, creditsConsumed: 1 };
@@ -92,4 +92,35 @@ test("with no meter (own key) nothing is charged and the output says so", async 
   assert.equal(result.failRun, false);
   assert.equal(outputs[0].charged, null);
   assert.equal(outputs[0].stoppedAtChargeLimit, false);
+});
+
+const many = (n) => Array.from({ length: n }, (_, i) => `t${i}`);
+
+test("free limit: not paying + our key stops after 25 checks and says how to lift it", async () => {
+  const fake = fakeCharging({ [TEXT_EVENT]: 1000 });
+  const sent = [];
+  const { outputs, run } = go({
+    meter: createMeter({ ...fake, freeLimit: freeLimitFor({ ownKey: false, userIsPaying: "0" }) }),
+    input: { texts: many(40), maxRetries: 0, maxConcurrency: 5 },
+    fetchImpl: async (_u, init) => (sent.push(init), reply(200, okBody))
+  });
+  const result = await run();
+  assert.equal(sent.length, 25);
+  assert.match(result.message, /free limit of 25 checks per run was reached/);
+  assert.match(result.message, /neomechanical\.com\/pricing/);
+  assert.equal(outputs[0].stoppedAtFreeLimit, true);
+});
+
+test("free limit: paying + our key is not capped at 25", async () => {
+  const fake = fakeCharging({ [TEXT_EVENT]: 1000 });
+  const { rows, run } = go({ meter: createMeter({ ...fake, freeLimit: freeLimitFor({ ownKey: false, userIsPaying: "1" }) }), input: { texts: many(40), maxRetries: 0, maxConcurrency: 5 } });
+  await run();
+  assert.equal(rows.length, 40);
+});
+
+test("free limit: an own key is never capped, whatever the plan", async () => {
+  assert.equal(freeLimitFor({ ownKey: true, userIsPaying: undefined }), Infinity);
+  const { rows, run } = go({ input: { texts: many(40), maxRetries: 0, maxConcurrency: 5 } });
+  await run();
+  assert.equal(rows.length, 40);
 });

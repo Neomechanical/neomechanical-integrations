@@ -34,5 +34,7 @@
         }
       }
     }
-  }
+  },
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 256
 }

@@ -70,3 +70,9 @@ test("package pins node for apify 4 and the SDK", () => {
   assert.equal(pkg.engines.node, ">=22.15");
   assert.equal(pkg.dependencies.neomechanical, "0.2.0");
 });
+
+test("actor.json keeps memory small", () => {
+  const actor = JSON.parse(readFileSync(new URL("../.actor/actor.json", import.meta.url), "utf8"));
+  assert.equal(actor.minMemoryMbytes, 256);
+  assert.equal(actor.maxMemoryMbytes, 256);
+});

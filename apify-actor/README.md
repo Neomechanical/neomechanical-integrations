@@ -32,6 +32,8 @@ There are two ways to use the Actor.
 - **No key needed.** Leave the API key empty and pay per check with your Apify credits: one `text-check` event for each text checked, one `image-check` event for each image link checked. An item is charged only after it was checked, and never when it ends in an error row. The run stops cleanly at the maximum charge you set for it, and the log, the status message and the `OUTPUT` record say how many items were checked.
 - **Bring your own key.** Add your Neomechanical API key and the Actor charges no event. You pay Neomechanical directly, at the prices on https://neomechanical.com/pricing.
 
+On a free Apify plan with no key, a run makes at most 25 checks (a text or an image link each) and then stops with a note in the log, the status message and the `OUTPUT` record. A paid Apify plan or your own key lifts that limit.
+
 ## Example input
 
 ```json

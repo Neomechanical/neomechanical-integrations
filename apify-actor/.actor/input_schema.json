@@ -1,0 +1,75 @@
+{
+  "title": "Content moderation input",
+  "description": "Give an API key and the texts, image links or dataset to check.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "apiKey": {
+      "title": "Neomechanical API key",
+      "type": "string",
+      "description": "Your key from https://neomechanical.com. It is stored encrypted and never written to the log.",
+      "editor": "textfield",
+      "isSecret": true
+    },
+    "texts": {
+      "title": "Texts",
+      "type": "array",
+      "description": "Texts to check, one per line.",
+      "editor": "stringList"
+    },
+    "imageUrls": {
+      "title": "Image links",
+      "type": "array",
+      "description": "Public links to images to check, one per line.",
+      "editor": "stringList"
+    },
+    "datasetId": {
+      "title": "Dataset to read items from",
+      "type": "string",
+      "description": "Optional. An Apify dataset whose rows are checked, for example the output of a scraper. Pick it from your datasets so this Actor may read it.",
+      "editor": "resourcePicker",
+      "resourceType": "dataset",
+      "resourcePermissions": [
+        "READ"
+      ]
+    },
+    "datasetTextField": {
+      "title": "Text field in the dataset",
+      "type": "string",
+      "description": "The field of each dataset row that holds the text.",
+      "default": "text",
+      "editor": "textfield"
+    },
+    "datasetImageField": {
+      "title": "Image link field in the dataset",
+      "type": "string",
+      "description": "Optional. The field of each dataset row that holds an image link.",
+      "editor": "textfield"
+    },
+    "maxConcurrency": {
+      "title": "Parallel requests",
+      "type": "integer",
+      "description": "How many items are checked at the same time.",
+      "default": 5,
+      "minimum": 1,
+      "maximum": 20
+    },
+    "maxRetries": {
+      "title": "Retries",
+      "type": "integer",
+      "description": "How often one item is tried again after a rate limit or a server error.",
+      "default": 3,
+      "minimum": 0,
+      "maximum": 8
+    },
+    "storeNothing": {
+      "title": "Keep no copy at Neomechanical",
+      "type": "boolean",
+      "description": "When on, the event is not stored. When off, only metadata is stored, not the text or image link.",
+      "default": false
+    }
+  },
+  "required": [
+    "apiKey"
+  ]
+}

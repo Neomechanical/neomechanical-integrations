@@ -1,0 +1,6 @@
+Each folder carries its own licence.
+
+- wordpress/neomechanical-comment-moderation: GNU General Public License, version 2 or later
+  (https://www.gnu.org/licenses/gpl-2.0.html), as stated in the plugin's header and readme.txt.
+- mcp: MIT, see mcp/LICENSE.
+- apify-actor: MIT, see apify-actor/LICENSE.

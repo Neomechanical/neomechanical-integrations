@@ -1,0 +1,38 @@
+{
+  "actorSpecification": 1,
+  "name": "neomechanical-moderation",
+  "title": "Content Moderation API (text, images, scams)",
+  "version": "0.1",
+  "description": "Check texts and image links with the Neomechanical moderation API. One result row per item.",
+  "input": "./input_schema.json",
+  "readme": "../README.md",
+  "dockerfile": "./Dockerfile",
+  "storages": {
+    "dataset": {
+      "actorSpecification": 1,
+      "title": "Moderation results",
+      "views": {
+        "results": {
+          "title": "Results",
+          "transformation": {
+            "fields": [
+              "text",
+              "imageUrl",
+              "status",
+              "severity",
+              "confidence",
+              "categories",
+              "rationale",
+              "creditsConsumed",
+              "durationMs",
+              "error"
+            ]
+          },
+          "display": {
+            "component": "table"
+          }
+        }
+      }
+    }
+  }
+}

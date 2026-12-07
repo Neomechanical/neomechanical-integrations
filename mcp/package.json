@@ -1,0 +1,41 @@
+{
+  "name": "neomechanical-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for the Neomechanical moderation API: check text, images and comments.",
+  "type": "module",
+  "bin": {
+    "neomechanical-mcp": "src/index.js"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20.3"
+  },
+  "license": "MIT",
+  "homepage": "https://neomechanical.com/docs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Neomechanical/neomechanical-integrations.git",
+    "directory": "mcp"
+  },
+  "bugs": {
+    "url": "https://github.com/Neomechanical/neomechanical-integrations/issues"
+  },
+  "keywords": [
+    "mcp",
+    "moderation",
+    "content-moderation",
+    "model-context-protocol"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^3.25.0"
+  }
+}

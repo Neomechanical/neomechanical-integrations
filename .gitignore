@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.zip
+.env
+.env.*
+storage/
+apify_storage/
+.DS_Store

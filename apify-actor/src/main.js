@@ -1,13 +1,28 @@
 import crypto from "node:crypto";
 import { Actor } from "apify";
+import { createMeter } from "./billing.js";
 import { runModeration, RunStopError } from "./run.js";
+
+const NO_KEY_MESSAGE =
+  "No API key. Add your Neomechanical API key in the input (see https://neomechanical.com/pricing), or run the Actor without a key and pay per check with Apify credits.";
 
 await Actor.init();
 try {
   const input = (await Actor.getInput()) ?? {};
-  if (typeof input.apiKey !== "string" || !input.apiKey.trim()) {
-    await Actor.fail("No API key. Add your Neomechanical API key in the input (see https://neomechanical.com).");
+  const ownKey = typeof input.apiKey === "string" ? input.apiKey.trim() : "";
+  const operatorKey = (process.env.NEOMECHANICAL_API_KEY ?? "").trim();
+  if (!ownKey && !operatorKey) {
+    await Actor.fail(NO_KEY_MESSAGE);
   } else {
+    // Their own key: they pay Neomechanical directly and no event is charged. No key: ours, charged per check.
+    const manager = Actor.getChargingManager();
+    const meter = ownKey
+      ? null
+      : createMeter({
+          remaining: async (eventName) => manager.calculateMaxEventChargeCountWithinLimit(eventName),
+          charge: (options) => Actor.charge(options)
+        });
+    console.log(ownKey ? "Using your API key. No pay-per-check charge applies." : "No API key given. Each check is charged as a pay-per-event charge.");
     const readPage = async (datasetId, { offset, limit, fields }) => {
       const dataset = await Actor.openDataset(datasetId);
       return (await dataset.getData({ offset, limit, fields, skipEmpty: false })).items;
@@ -17,6 +32,9 @@ try {
     const state = await Actor.useState("PROGRESS", { done: {} });
     const { failRun, message } = await runModeration({
       input,
+      apiKey: ownKey || operatorKey,
+      meter,
+      setOutput: (output) => Actor.setValue("OUTPUT", output),
       readPage,
       pushData: (row) => Actor.pushData(row),
       state,

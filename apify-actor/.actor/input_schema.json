@@ -1,13 +1,13 @@
 {
   "title": "Content moderation input",
-  "description": "Give an API key and the texts, image links or dataset to check.",
+  "description": "Give the texts, image links or dataset to check. An API key is optional: with your own key you pay Neomechanical directly; with no key you pay per check with Apify credits.",
   "type": "object",
   "schemaVersion": 1,
   "properties": {
     "apiKey": {
       "title": "Neomechanical API key",
       "type": "string",
-      "description": "Your key from https://neomechanical.com. It is stored encrypted and never written to the log.",
+      "description": "Optional. Your own key from https://neomechanical.com/pricing: it is used as is and the Actor charges nothing. Leave it empty and each text or image checked is charged with your Apify credits. Stored encrypted and never written to the log.",
       "editor": "textfield",
       "isSecret": true
     },
@@ -68,8 +68,5 @@
       "description": "When on, the event is not stored. When off, only metadata is stored, not the text or image link.",
       "default": false
     }
-  },
-  "required": [
-    "apiKey"
-  ]
+  }
 }

@@ -10,6 +10,9 @@ export class RunStopError extends Error {
   }
 }
 
+/** Marks a stop caused by the buyer's maximum charge: a clean end, not an error. */
+const LIMIT_STOP = new Error("charge limit reached");
+
 /** The message shown for an item whose link is not a public http(s) link. */
 export const BAD_LINK_MESSAGE = "The image link must start with http:// or https://, so the item was not checked.";
 
@@ -118,8 +121,10 @@ export function errorRow(item, error, durationMs) {
  * Runs the items with at most `concurrency` calls at once and hands each row to `onRow(row, index)` in completion
  * order. `skip(index)` leaves out an item an earlier attempt of this run finished. An item with a bad link gets an
  * error row and no API call. A RunStopError stops starting new items and is thrown after the running ones finish.
+ * With a `meter` (pay per event), an item is reserved before it is checked and charged after a successful check;
+ * when the buyer's charge limit leaves no room, no new item starts.
  */
-export async function processItems(items, { concurrency = 5, onRow, skip = () => false, idempotencyPrefix = "apify", ...options }) {
+export async function processItems(items, { concurrency = 5, onRow, skip = () => false, idempotencyPrefix = "apify", meter = null, ...options }) {
   const client = options.client ?? createModerator(options);
   let next = 0;
   let stop = null;
@@ -134,10 +139,21 @@ export async function processItems(items, { concurrency = 5, onRow, skip = () =>
         await onRow(errorRow(item, new Error(item.invalid), 0), index);
         continue;
       }
+      if (meter && !(await meter.reserve(item))) {
+        stop = stop ?? LIMIT_STOP;
+        return;
+      }
+      let reserved = Boolean(meter);
       try {
         const answer = await moderateItem(item, { ...options, client, idempotencyKey: `${idempotencyPrefix}:${index}` });
-        await onRow(toRow(item, answer, Date.now() - started), index);
+        const row = toRow(item, answer, Date.now() - started);
+        if (meter) {
+          await meter.commit(item, `${idempotencyPrefix}:${index}`);
+          reserved = false;
+        }
+        await onRow(row, index);
       } catch (error) {
+        if (reserved) meter.release(item);
         if (error instanceof RunStopError) {
           stop = error;
           return;
@@ -147,7 +163,8 @@ export async function processItems(items, { concurrency = 5, onRow, skip = () =>
     }
   }
   await Promise.all(Array.from({ length: Math.max(1, Math.min(concurrency, items.length || 1)) }, worker));
-  if (stop) throw stop;
+  if (stop && stop !== LIMIT_STOP) throw stop;
+  return { limitReached: stop === LIMIT_STOP || Boolean(meter?.limitReached) };
 }
 
 const PAGE_SIZE = 500;

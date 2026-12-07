@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       Neomechanical Comment Moderation
- * Plugin URI:        https://neomechanical.com
+ * Plugin URI:        https://github.com/Neomechanical/neomechanical-integrations/tree/main/wordpress
  * Description:       Checks new comments with the Neomechanical moderation API and holds or spam-marks the ones you choose.
  * Version:           0.1.0
  * Requires at least: 5.8

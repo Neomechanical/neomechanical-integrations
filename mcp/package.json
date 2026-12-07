@@ -1,6 +1,6 @@
 {
   "name": "neomechanical-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "MCP server for the Neomechanical moderation API: check text, images and comments.",
   "type": "module",
   "bin": {

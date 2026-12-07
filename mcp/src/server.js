@@ -13,7 +13,7 @@ export function createServer(options = {}) {
       timeoutMs: options.timeoutMs,
       backoffMs: options.backoffMs
     });
-  const server = new McpServer({ name: "neomechanical-moderation", version: "0.1.0" });
+  const server = new McpServer({ name: "neomechanical-moderation", version: "0.1.1" });
   const run = (work) => async (args, extra) => {
     try {
       return asResult(await work(args, { signal: extra?.signal }));

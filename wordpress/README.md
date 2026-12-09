@@ -46,7 +46,10 @@ The code is in `neomechanical-comment-moderation/`. The decision logic has no Wo
 cd neomechanical-comment-moderation
 for f in $(find . -name '*.php'); do php -l "$f"; done
 php tests/decision-test.php
+bash tests/e2e/run.sh   # real WordPress on PHP's own server + SQLite, mock API; needs only php, curl, unzip
 ```
+
+Tested on 9 Dec 2026 in a fresh WordPress 7.2 (PHP 8.5, no Docker): `tests/e2e/run.sh` passed 22 of 22 (15 comment-path checks, 7 admin checks), with no PHP warning from the plugin. `Tested up to` in `readme.txt` is 7.2. It has not been run against the real API: no key was used.
 
 ## Build the zip
 

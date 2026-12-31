@@ -29,7 +29,7 @@ Scores are Neomechanical's own, so check the threshold against your own comments
 
 = What it costs =
 
-A new account gets 10,000 free checks and 100 rule checks a month, with no card. This plugin uses the plain checks. One check covers up to 2,000 characters of text. Free accounts also share a daily limit. When the checks run out, comments follow your normal WordPress settings and a notice tells you. Paid plans are Starter at US$29, Growth at US$79 and Scale at US$199 a month. See [pricing](https://neomechanical.com/pricing) and the [API docs](https://neomechanical.com/docs).
+A new account gets 10,000 free checks and 100 rule checks a month, with no card. This plugin uses the plain checks. One check covers up to 2,000 characters of text. When the checks run out, comments follow your normal WordPress settings and a notice tells you. Paid plans are Starter at US$29, Growth at US$79 and Scale at US$199 a month. See [pricing](https://neomechanical.com/pricing) and the [API docs](https://neomechanical.com/docs).
 
 == External services ==
 

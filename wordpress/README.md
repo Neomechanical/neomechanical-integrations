@@ -47,6 +47,7 @@ The code is in `neomechanical-comment-moderation/`. The decision logic has no Wo
 cd neomechanical-comment-moderation
 for f in $(find . -name '*.php'); do php -l "$f"; done
 php tests/decision-test.php
+php tests/key-test.php
 ```
 
 ## Build the zip

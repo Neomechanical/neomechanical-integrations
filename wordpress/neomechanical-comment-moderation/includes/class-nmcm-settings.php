@@ -74,9 +74,16 @@ class NMCM_Settings {
 		if ( '' === $key ) {
 			$message = __( 'There is no key to test. Paste your key first.', 'neomechanical-comment-moderation' );
 		} else {
-			$result = NMCM_Client::check( self::TEST_TEXT, $key );
-			if ( is_wp_error( $result ) ) {
-				$message = __( 'The test did not pass.', 'neomechanical-comment-moderation' ) . ' ' . $result->get_error_message();
+			try {
+				$result = NMCM_Client::check( self::TEST_TEXT, $key );
+			} catch ( Throwable $e ) {
+				// A fault here must never stop the settings from being saved.
+				$result = new WP_Error( 'nmcm_fault', __( 'The check stopped with an error.', 'neomechanical-comment-moderation' ) );
+			}
+			if ( is_wp_error( $result ) && in_array( $result->get_error_code(), array( 'nmcm_unreachable', 'nmcm_server' ), true ) ) {
+				$message = __( 'The key was saved, but not tested, because the API could not be reached. Try again in a few minutes.', 'neomechanical-comment-moderation' ) . ' ' . $result->get_error_message();
+			} elseif ( is_wp_error( $result ) ) {
+				$message = __( 'The key was saved, but the test did not pass.', 'neomechanical-comment-moderation' ) . ' ' . $result->get_error_message();
 			} else {
 				$type    = 'success';
 				$message = __( 'The key works. New comments will be checked.', 'neomechanical-comment-moderation' );
@@ -139,6 +146,8 @@ class NMCM_Settings {
 			</p>
 			<form method="post" action="options.php">
 				<?php settings_fields( self::GROUP ); ?>
+				<?php // The first submit button is the one the Enter key presses: it must save, not test. ?>
+				<input type="submit" class="screen-reader-text" tabindex="-1" aria-hidden="true" value="<?php esc_attr_e( 'Save Changes', 'neomechanical-comment-moderation' ); ?>" />
 				<table class="form-table" role="presentation">
 					<tr>
 						<th scope="row"><label for="nmcm_api_key"><?php esc_html_e( 'API key', 'neomechanical-comment-moderation' ); ?></label></th>

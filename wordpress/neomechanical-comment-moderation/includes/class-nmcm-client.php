@@ -66,8 +66,9 @@ class NMCM_Client {
 			return new WP_Error( 'nmcm_rate', __( 'The API reported a rate limit.', 'neomechanical-comment-moderation' ) );
 		}
 		if ( 200 !== $code ) {
+			$kind = $code >= 500 ? 'nmcm_server' : 'nmcm_http';
 			/* translators: %d: HTTP status code */
-			return new WP_Error( 'nmcm_http', sprintf( __( 'The API answered with status %d.', 'neomechanical-comment-moderation' ), $code ) );
+			return new WP_Error( $kind, sprintf( __( 'The API answered with status %d.', 'neomechanical-comment-moderation' ), $code ) );
 		}
 		if ( ! is_array( $data ) || ! isset( $data['decision'] ) || ! is_array( $data['decision'] ) ) {
 			return new WP_Error( 'nmcm_shape', __( 'The API answer had no decision.', 'neomechanical-comment-moderation' ) );

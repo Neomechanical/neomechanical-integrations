@@ -7,17 +7,18 @@ A WordPress plugin that checks each new comment with the Neomechanical moderatio
 - Logged-in users who can moderate comments are skipped by default. Pingbacks and trackbacks are not sent.
 - If the API is slow (3 second limit), down, or refuses the key, the comment follows WordPress's normal rules and an admin notice shows the last error.
 - Nothing is sent until you save an API key.
+- "Save and test key" sends one fixed test sentence and says whether the key works.
 
-You need a Neomechanical API key. Pricing: https://neomechanical.com/pricing. Docs: https://neomechanical.com/docs.
+You need a Neomechanical API key. A new account gets 10,000 free checks a month, with no card: https://neomechanical.com/signup?src=wordpress. Pricing: https://neomechanical.com/pricing. Docs: https://neomechanical.com/docs.
 
 ## Install from the zip
 
 Needs WordPress 5.8 or newer and PHP 7.4 or newer.
 
 1. Build the zip (below), or download it if one is attached to a release.
-2. In WordPress, open Plugins, Add New Plugin, Upload Plugin, choose `neomechanical-comment-moderation-0.1.0.zip` and install it.
+2. In WordPress, open Plugins, Add New Plugin, Upload Plugin, choose `neomechanical-comment-moderation-0.2.0.zip` and install it.
 3. Activate it.
-4. Open Settings, Comment Moderation, paste your API key and save.
+4. Open Settings, Comment Moderation, paste your API key and press "Save and test key".
 
 ## Settings
 
@@ -51,8 +52,8 @@ php tests/decision-test.php
 ## Build the zip
 
 ```sh
-rm -f neomechanical-comment-moderation-0.1.0.zip
-zip -r neomechanical-comment-moderation-0.1.0.zip neomechanical-comment-moderation -x '*/tests/*' '*.DS_Store'
+rm -f neomechanical-comment-moderation-0.2.0.zip
+zip -r neomechanical-comment-moderation-0.2.0.zip neomechanical-comment-moderation -x '*/tests/*' '*.DS_Store'
 ```
 
 The zip opens with the plugin folder as its top level and leaves the tests out.

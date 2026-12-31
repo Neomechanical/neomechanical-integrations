@@ -77,7 +77,12 @@ class NMCM_Plugin {
 			$decision = self::$answers[ $identity ];
 		} else {
 			// WordPress adds slashes to comment fields; the API gets the text as the commenter typed it.
-			$decision                   = NMCM_Client::check( wp_unslash( $text ), $api_key );
+			try {
+				$decision = NMCM_Client::check( wp_unslash( $text ), $api_key );
+			} catch ( Throwable $e ) {
+				// A fault here must never stop the comment from being saved.
+				$decision = new WP_Error( 'nmcm_fault', __( 'The check stopped with an error.', 'neomechanical-comment-moderation' ) );
+			}
 			self::$answers[ $identity ] = $decision;
 			if ( is_wp_error( $decision ) ) {
 				update_option( self::OPTION_ERROR, array( 'message' => $decision->get_error_message(), 'time' => time() ), false );

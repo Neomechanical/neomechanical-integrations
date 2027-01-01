@@ -14,6 +14,16 @@ class NMCM_Settings {
 	const GROUP = 'nmcm_group';
 	const PAGE  = 'neomechanical-comment-moderation';
 
+	const SIGNUP_URL = 'https://neomechanical.com/signup?src=wordpress';
+	const TEST_TEXT  = 'This is a test comment.';
+
+	/** Adds a Settings link on the Plugins screen. */
+	public static function action_links( $links ) {
+		$url = admin_url( 'options-general.php?page=' . self::PAGE );
+		array_unshift( $links, '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Settings', 'neomechanical-comment-moderation' ) . '</a>' );
+		return $links;
+	}
+
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
 		add_action( 'admin_init', array( __CLASS__, 'register' ) );
@@ -38,10 +48,49 @@ class NMCM_Settings {
 		$old = (string) get_option( NMCM_Plugin::OPTION_KEY, '' );
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- the Settings API verified the nonce.
 		if ( ! empty( $_POST['nmcm_remove_key'] ) ) {
+			delete_option( NMCM_Plugin::OPTION_ERROR );
 			return '';
 		}
-		$value = trim( sanitize_text_field( (string) $value ) );
-		return '' === $value ? $old : $value; // A blank field keeps the saved key.
+		$value = is_string( $value ) ? trim( sanitize_text_field( $value ) ) : '';
+		$value = '' === $value ? $old : $value; // A blank field keeps the saved key.
+		if ( $value !== $old ) {
+			delete_option( NMCM_Plugin::OPTION_ERROR ); // It was about the previous key.
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- the Settings API verified the nonce.
+		if ( ! empty( $_POST['nmcm_test'] ) ) {
+			self::test_key( $value );
+		}
+		return $value;
+	}
+
+	/** Sends one fixed test sentence with the key and reports the result on the settings page. */
+	private static function test_key( $key ) {
+		static $done = false; // WordPress sanitises an option twice the first time it is saved.
+		if ( $done || ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		$done = true;
+		$type = 'error';
+		if ( '' === $key ) {
+			$message = __( 'There is no key to test. Paste your key first.', 'neomechanical-comment-moderation' );
+		} else {
+			try {
+				$result = NMCM_Client::check( self::TEST_TEXT, $key );
+			} catch ( Throwable $e ) {
+				// A fault here must never stop the settings from being saved.
+				$result = new WP_Error( 'nmcm_fault', __( 'The check stopped with an error.', 'neomechanical-comment-moderation' ) );
+			}
+			if ( is_wp_error( $result ) && in_array( $result->get_error_code(), array( 'nmcm_unreachable', 'nmcm_server' ), true ) ) {
+				$message = __( 'The key was saved, but not tested, because the API could not be reached. Try again in a few minutes.', 'neomechanical-comment-moderation' ) . ' ' . $result->get_error_message();
+			} elseif ( is_wp_error( $result ) ) {
+				$message = __( 'The key was saved, but the test did not pass.', 'neomechanical-comment-moderation' ) . ' ' . $result->get_error_message();
+			} else {
+				$type    = 'success';
+				$message = __( 'The key works. New comments will be checked.', 'neomechanical-comment-moderation' );
+				delete_option( NMCM_Plugin::OPTION_ERROR );
+			}
+		}
+		add_settings_error( NMCM_Plugin::OPTION_KEY, 'nmcm_test', esc_html( $message ), $type );
 	}
 
 	public static function sanitize_settings( $input ) {
@@ -83,6 +132,12 @@ class NMCM_Settings {
 		?>
 		<div class="wrap">
 			<h1><?php echo esc_html( get_admin_page_title() ); ?></h1>
+			<?php if ( '' === $key ) : ?>
+				<ol>
+					<li><a href="<?php echo esc_url( self::SIGNUP_URL ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Get a free API key', 'neomechanical-comment-moderation' ); ?></a>. <?php esc_html_e( 'Sign up with a code sent to your email. No card needed.', 'neomechanical-comment-moderation' ); ?></li>
+					<li><?php esc_html_e( 'Paste the key below and press "Save and test key".', 'neomechanical-comment-moderation' ); ?></li>
+				</ol>
+			<?php endif; ?>
 			<p>
 				<?php esc_html_e( 'New comments are sent to the Neomechanical API once you save an API key. Sent: the comment text (the first 10,000 characters), your API key, a random one-time identifier and the plugin name and version as the User-Agent. Not sent: your site address, or the name, email address, IP address or user id of the commenter. As with any web request, the IP address of your server reaches Neomechanical, whose server logs keep it for 15 days. Without a key, nothing is sent.', 'neomechanical-comment-moderation' ); ?>
 				<a href="https://neomechanical.com/pricing"><?php esc_html_e( 'Pricing', 'neomechanical-comment-moderation' ); ?></a> ·
@@ -91,6 +146,8 @@ class NMCM_Settings {
 			</p>
 			<form method="post" action="options.php">
 				<?php settings_fields( self::GROUP ); ?>
+				<?php // The first submit button is the one the Enter key presses: it must save, not test. ?>
+				<input type="submit" class="screen-reader-text" tabindex="-1" aria-hidden="true" value="<?php esc_attr_e( 'Save Changes', 'neomechanical-comment-moderation' ); ?>" />
 				<table class="form-table" role="presentation">
 					<tr>
 						<th scope="row"><label for="nmcm_api_key"><?php esc_html_e( 'API key', 'neomechanical-comment-moderation' ); ?></label></th>
@@ -98,6 +155,8 @@ class NMCM_Settings {
 							<input type="password" id="nmcm_api_key" name="<?php echo esc_attr( NMCM_Plugin::OPTION_KEY ); ?>" value="" class="regular-text" autocomplete="off"
 								placeholder="<?php echo esc_attr( '' === $key ? '' : '••••••••' . substr( $key, -4 ) ); ?>" />
 							<p class="description"><?php esc_html_e( 'Leave blank to keep the saved key.', 'neomechanical-comment-moderation' ); ?></p>
+							<p><button type="submit" name="nmcm_test" value="1" class="button button-secondary"><?php esc_html_e( 'Save and test key', 'neomechanical-comment-moderation' ); ?></button></p>
+							<p class="description"><?php esc_html_e( 'The test sends one fixed sentence to the API and uses one check.', 'neomechanical-comment-moderation' ); ?></p>
 							<?php if ( '' !== $key ) : ?>
 								<label><input type="checkbox" name="nmcm_remove_key" value="1" /> <?php esc_html_e( 'Remove the saved key', 'neomechanical-comment-moderation' ); ?></label>
 							<?php endif; ?>

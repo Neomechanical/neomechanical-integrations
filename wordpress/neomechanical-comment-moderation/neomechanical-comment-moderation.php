@@ -3,7 +3,7 @@
  * Plugin Name:       Neomechanical Comment Moderation
  * Plugin URI:        https://github.com/Neomechanical/neomechanical-integrations/tree/main/wordpress
  * Description:       Checks new comments with the Neomechanical moderation API and holds or spam-marks the ones you choose.
- * Version:           0.1.0
+ * Version:           0.2.0
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Neomechanical
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'NMCM_VERSION', '0.1.0' );
+define( 'NMCM_VERSION', '0.2.0' );
 
 require_once __DIR__ . '/includes/class-nmcm-decision.php';
 require_once __DIR__ . '/includes/class-nmcm-client.php';
@@ -29,4 +29,5 @@ require_once __DIR__ . '/includes/class-nmcm-settings.php';
 NMCM_Plugin::init();
 if ( is_admin() ) {
 	NMCM_Settings::init();
+	add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), array( 'NMCM_Settings', 'action_links' ) );
 }

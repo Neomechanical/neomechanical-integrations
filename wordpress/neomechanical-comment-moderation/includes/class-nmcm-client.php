@@ -57,17 +57,19 @@ class NMCM_Client {
 		if ( 401 === $code || 403 === $code ) {
 			return new WP_Error( 'nmcm_key', __( 'The API refused the key. Check it on the settings page.', 'neomechanical-comment-moderation' ) );
 		}
-		if ( 402 === $code ) {
-			return new WP_Error( 'nmcm_credits', __( 'The workspace for this API key has no credits left.', 'neomechanical-comment-moderation' ) );
+		$data  = json_decode( wp_remote_retrieve_body( $response ), true );
+		$error = is_array( $data ) && isset( $data['code'] ) && is_string( $data['code'] ) ? $data['code'] : '';
+		if ( 402 === $code || 'plan_limit_reached' === $error || 'insufficient_credits' === $error ) {
+			return new WP_Error( 'nmcm_credits', __( 'The checks on this account are used up. See https://neomechanical.com/pricing.', 'neomechanical-comment-moderation' ) );
 		}
 		if ( 429 === $code ) {
 			return new WP_Error( 'nmcm_rate', __( 'The API reported a rate limit.', 'neomechanical-comment-moderation' ) );
 		}
 		if ( 200 !== $code ) {
+			$kind = $code >= 500 ? 'nmcm_server' : 'nmcm_http';
 			/* translators: %d: HTTP status code */
-			return new WP_Error( 'nmcm_http', sprintf( __( 'The API answered with status %d.', 'neomechanical-comment-moderation' ), $code ) );
+			return new WP_Error( $kind, sprintf( __( 'The API answered with status %d.', 'neomechanical-comment-moderation' ), $code ) );
 		}
-		$data = json_decode( wp_remote_retrieve_body( $response ), true );
 		if ( ! is_array( $data ) || ! isset( $data['decision'] ) || ! is_array( $data['decision'] ) ) {
 			return new WP_Error( 'nmcm_shape', __( 'The API answer had no decision.', 'neomechanical-comment-moderation' ) );
 		}
